@@ -1,0 +1,373 @@
+{
+  "info": {
+    "_postman_id": "a7b4f920-6c4b-4a3b-9c2d-81b2f3f00001",
+    "name": "Travelz Backend REST API (MVP)",
+    "description": "Colección completa de endpoints del MVP de Travelz (Arquitectura en 4 capas, Node.js + Express + SQLite).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api", "type": "string" },
+    { "key": "token", "value": "", "type": "string" },
+    { "key": "viajeId", "value": "", "type": "string" },
+    { "key": "invitacionId", "value": "", "type": "string" },
+    { "key": "invitacionToken", "value": "", "type": "string" },
+    { "key": "opcionId", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "0. Salud",
+      "item": [
+        {
+          "name": "Healthcheck",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Cuentas (TRIP-5, TRIP-6, HU-03)",
+      "item": [
+        {
+          "name": "Registrar usuario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.datos?.token) { pm.collectionVariables.set('token', json.datos.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Omar Alfonso\",\n  \"email\": \"omar@travelz.test\",\n  \"password\": \"Password123\"\n}"
+            },
+            "url": "{{baseUrl}}/cuentas/registro"
+          }
+        },
+        {
+          "name": "Iniciar sesión",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.datos?.token) { pm.collectionVariables.set('token', json.datos.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"omar@travelz.test\",\n  \"password\": \"Password123\"\n}"
+            },
+            "url": "{{baseUrl}}/cuentas/login"
+          }
+        },
+        {
+          "name": "Obtener mi perfil",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/cuentas/perfil"
+          }
+        },
+        {
+          "name": "Editar mi perfil",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Omar Alfonso\",\n  \"fotoUrl\": \"https://example.com/omar.png\"\n}"
+            },
+            "url": "{{baseUrl}}/cuentas/perfil"
+          }
+        },
+        {
+          "name": "Cerrar sesión (revocar JWT)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/cuentas/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Viajes e Invitaciones (TRIP-7, TRIP-8, TRIP-9)",
+      "item": [
+        {
+          "name": "Crear viaje",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.datos?.id) { pm.collectionVariables.set('viajeId', json.datos.id); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Graduación Cancún\",\n  \"destino\": \"Cancún, Quintana Roo\",\n  \"fechaInicio\": \"2026-12-10\",\n  \"fechaFin\": \"2026-12-14\",\n  \"descripcion\": \"Viaje de fin de semestre\"\n}"
+            },
+            "url": "{{baseUrl}}/viajes"
+          }
+        },
+        {
+          "name": "Listar mis viajes",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/viajes"
+          }
+        },
+        {
+          "name": "Obtener detalle de viaje",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/viajes/{{viajeId}}"
+          }
+        },
+        {
+          "name": "Editar viaje (Solo Propietario)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"destino\": \"Riviera Maya, Quintana Roo\"\n}"
+            },
+            "url": "{{baseUrl}}/viajes/{{viajeId}}"
+          }
+        },
+        {
+          "name": "Generar invitación (Solo Propietario)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.datos?.invitacion?.id) { pm.collectionVariables.set('invitacionId', json.datos.invitacion.id); }",
+                  "if (json?.datos?.invitacion?.token) { pm.collectionVariables.set('invitacionToken', json.datos.invitacion.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"emailInvitado\": \"roberto@travelz.test\"\n}"
+            },
+            "url": "{{baseUrl}}/viajes/{{viajeId}}/invitaciones"
+          }
+        },
+        {
+          "name": "Consultar invitación pública (preview)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/invitaciones/{{invitacionToken}}"
+          }
+        },
+        {
+          "name": "Aceptar invitación",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{invitacionToken}}\"\n}"
+            },
+            "url": "{{baseUrl}}/invitaciones/aceptar"
+          }
+        },
+        {
+          "name": "Revocar invitación pendiente (Solo Propietario)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/viajes/{{viajeId}}/invitaciones/{{invitacionId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Opciones del Viaje (TRIP-10..13, HU-10, HU-15)",
+      "item": [
+        {
+          "name": "Registrar vuelo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.datos?.id) { pm.collectionVariables.set('opcionId', json.datos.id); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"vuelo\",\n  \"nombre\": \"Vuelo Redondo Aeroméxico\",\n  \"enlaceProveedor\": \"https://www.aeromexico.com\",\n  \"tarifasPorClase\": { \"economica\": 4500, \"ejecutiva\": 8500, \"primera\": 14000 },\n  \"costoPorMaleta\": 600\n}"
+            },
+            "url": "{{baseUrl}}/viajes/{{viajeId}}/opciones"
+          }
+        },
+        {
+          "name": "Registrar hospedaje",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"hospedaje\",\n  \"nombre\": \"Hotel Zona Hotelera\",\n  \"enlaceProveedor\": \"https://www.booking.com\",\n  \"tarifasPorHabitacion\": { \"sencilla\": 3200, \"doble\": 2400, \"compartida\": 2000 },\n  \"ocupantesPorHabitacion\": { \"sencilla\": 1, \"doble\": 2, \"compartida\": 4 }\n}"
+            },
+            "url": "{{baseUrl}}/viajes/{{viajeId}}/opciones"
+          }
+        },
+        {
+          "name": "Registrar actividad",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"actividad\",\n  \"nombre\": \"Tour Chichén Itzá\",\n  \"costoPorPersona\": 1400\n}"
+            },
+            "url": "{{baseUrl}}/viajes/{{viajeId}}/opciones"
+          }
+        },
+        {
+          "name": "Listar opciones (con filtros opcionales)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/viajes/{{viajeId}}/opciones"
+          }
+        },
+        {
+          "name": "Cambiar estado a Seleccionado",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"Seleccionado\"\n}"
+            },
+            "url": "{{baseUrl}}/viajes/{{viajeId}}/opciones/{{opcionId}}/estado"
+          }
+        },
+        {
+          "name": "Cambiar estado a Reservado (con precioPagado)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"Reservado\",\n  \"precioPagado\": 4300\n}"
+            },
+            "url": "{{baseUrl}}/viajes/{{viajeId}}/opciones/{{opcionId}}/estado"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Preferencias y Presupuesto Individual (TRIP-15, TRIP-16)",
+      "item": [
+        {
+          "name": "Guardar mis preferencias",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"presupuestoMaximo\": 12000,\n  \"claseCabina\": \"economica\",\n  \"maletas\": 1,\n  \"tipoHabitacion\": \"doble\"\n}"
+            },
+            "url": "{{baseUrl}}/viajes/{{viajeId}}/preferencias/mias"
+          }
+        },
+        {
+          "name": "Obtener mi presupuesto individual",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/viajes/{{viajeId}}/presupuesto/mio"
+          }
+        },
+        {
+          "name": "Obtener presupuesto grupal consolidado (Solo Propietario)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/viajes/{{viajeId}}/presupuesto/grupal"
+          }
+        }
+      ]
+    }
+  ]
+}
