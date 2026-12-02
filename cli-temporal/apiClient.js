@@ -17,7 +17,7 @@ class ApiClientError extends Error {
  * Desacoplado totalmente del código del servidor; reemplazable por cualquier frontend gráfico.
  */
 class TravelzApiClient {
-  constructor(baseUrl = process.env.API_URL || 'http://localhost:5000/api') {
+  constructor(baseUrl = process.env.API_URL || 'http://localhost:4000/api') {
     this.baseUrl = baseUrl.replace(/\/+$/, '');
     this.sesiones = new Map();
     this.sesionActivaEmail = null;
@@ -83,10 +83,11 @@ class TravelzApiClient {
 
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) {
+      const mensajeFallback = `Error HTTP ${response.status} desde ${this.baseUrl} (respuesta ajena o sin JSON; verifica que 'npm start' esté corriendo)`;
       throw new ApiClientError(
         response.status,
         payload.codigo || 'ERROR_HTTP',
-        payload.mensaje || payload.message || `Error HTTP ${response.status}`
+        payload.mensaje || payload.message || mensajeFallback
       );
     }
 

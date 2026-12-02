@@ -15,7 +15,7 @@ class IntegrantesInvitacionesService {
     repositorioDeInvitaciones,
     repositorioDeUsuarios,
     enviadorDeInvitaciones,
-    appBaseUrl = 'http://localhost:5000',
+    appBaseUrl = 'http://localhost:4000',
     ejecutarEnTransaccion = (fn) => fn(),
   }) {
     this.consultaDeViaje = consultaDeViaje;

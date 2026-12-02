@@ -46,12 +46,12 @@ function obtenerConfig(overrides = {}) {
   }
 
   return {
-    port: Number(overrides.port ?? process.env.PORT ?? 5000),
+    port: Number(overrides.port ?? process.env.PORT ?? 4000),
     nodeEnv,
     dbPath: overrides.dbPath ?? process.env.DB_PATH ?? './data/travelz.sqlite',
     jwtSecret: rawJwtSecret || 'travelz_dev_secret_key',
     jwtExpiresIn: overrides.jwtExpiresIn ?? process.env.JWT_EXPIRES_IN ?? '30d',
-    appBaseUrl: overrides.appBaseUrl ?? process.env.APP_BASE_URL ?? 'http://localhost:5000',
+    appBaseUrl: overrides.appBaseUrl ?? process.env.APP_BASE_URL ?? 'http://localhost:4000',
     corsOrigins: parseCorsOrigins(
       Object.prototype.hasOwnProperty.call(overrides, 'corsOrigins')
         ? overrides.corsOrigins

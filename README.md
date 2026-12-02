@@ -59,7 +59,7 @@ npm start
 npm run dev
 ```
 
-Servidor disponible en `http://localhost:5000` (healthcheck en `GET /api/health`).
+Servidor disponible en `http://localhost:4000` (healthcheck en `GET /api/health`).
 
 ### 2. Probar con la Interfaz Temporal de Terminal (`cli-temporal/`)
 
