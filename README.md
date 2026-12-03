@@ -69,7 +69,7 @@ En otra terminal (con el backend encendido):
 # Ejecutar el escenario demo completo (Omar, Roberto y Bernardo):
 npm run demo
 
-# O abrir el menú interactivo en terminal:
+# O abrir el menú interactivo en terminal (navegable con flechas, botones y vista responsiva):
 npm run cli
 ```
 

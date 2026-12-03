@@ -63,12 +63,28 @@ function fechaFuturaISO(diasDespues) {
 /**
  * Ejecuta el escenario completo de demostración del equipo Travelz por API REST.
  */
-async function ejecutarEscenarioDemo(client = new TravelzApiClient()) {
-  console.log(`\n${C.bold}${C.cyan}>>> INICIANDO DEMO END-TO-END TRAVELZ MVP (VÍA API REST) <<<${C.reset}`);
+async function ejecutarEscenarioDemo(client = new TravelzApiClient(), opciones = {}) {
+  const { silencioso = false, onPaso = null } = opciones;
+  const log = (...args) => {
+    if (!silencioso) console.log(...args);
+  };
+  const tabla = (rows) => {
+    if (!silencioso) console.table(rows);
+  };
+  const notificar = (texto) => {
+    if (typeof onPaso === 'function') onPaso(texto);
+  };
+  const eventos = [];
+  const resumenesIndividuales = [];
 
+  log(`\n${C.bold}${C.cyan}>>> INICIANDO DEMO END-TO-END TRAVELZ MVP (VÍA API REST) <<<${C.reset}`);
+
+  notificar('Verificando servidor...');
   const salud = await client.health();
-  console.log(`${C.green}✓ Servidor activo:${C.reset} ${salud.servicio} (${salud.version})`);
+  eventos.push(`Servidor activo: ${salud.servicio} (${salud.version})`);
+  log(`${C.green}✓ Servidor activo:${C.reset} ${salud.servicio} (${salud.version})`);
 
+  notificar('Preparando cuentas...');
   const omar = await registrarOLogin(client, {
     nombre: 'Omar Alfonso',
     email: 'omar@travelz.test',
@@ -84,8 +100,10 @@ async function ejecutarEscenarioDemo(client = new TravelzApiClient()) {
     email: 'bernardo@travelz.test',
     password: 'Password123',
   });
-  console.log(`${C.green}✓ Cuentas listas:${C.reset} Omar (Propietario), Roberto y Bernardo (Viajeros)`);
+  eventos.push('Cuentas listas: Omar (Propietario), Roberto y Bernardo (Viajeros)');
+  log(`${C.green}✓ Cuentas listas:${C.reset} Omar (Propietario), Roberto y Bernardo (Viajeros)`);
 
+  notificar('Creando viaje e invitaciones...');
   client.cambiarSesion(omar.usuario.email);
   const viaje = await client.crearViaje({
     nombre: 'Graduación Travelz Cancún',
@@ -94,7 +112,8 @@ async function ejecutarEscenarioDemo(client = new TravelzApiClient()) {
     fechaFin: fechaFuturaISO(19),
     descripcion: 'Demo oficial del MVP de Ingeniería de Software I',
   });
-  console.log(
+  eventos.push(`Viaje creado: "${viaje.nombre}" (${viaje.dias} días / ${viaje.noches} noches)`);
+  log(
     `${C.green}✓ Viaje creado:${C.reset} "${viaje.nombre}" (${viaje.dias} días / ${viaje.noches} noches)`
   );
 
@@ -108,18 +127,21 @@ async function ejecutarEscenarioDemo(client = new TravelzApiClient()) {
 
   client.cambiarSesion(bernardo.usuario.email);
   await client.aceptarInvitacion(invAbierta.invitacion.token);
-  console.log(`${C.green}✓ Integrantes unidos por invitación:${C.reset} Roberto (nominal) y Bernardo (código)`);
+  eventos.push('Integrantes unidos por invitación: Roberto (nominal) y Bernardo (código)');
+  log(`${C.green}✓ Integrantes unidos por invitación:${C.reset} Roberto (nominal) y Bernardo (código)`);
 
   // Prueba negativa de control de acceso (HU-22)
   client.cambiarSesion(roberto.usuario.email);
   try {
     await client.editarViaje(viaje.id, { destino: 'Tulum' });
   } catch (err) {
-    console.log(
+    eventos.push(`Bloqueo de rol (Viajero edita viaje): HTTP ${err.status} -> ${err.message}`);
+    log(
       `${C.yellow}✓ Bloqueo de rol verificado (Viajero intenta editar viaje):${C.reset} HTTP ${err.status} -> ${err.message}`
     );
   }
 
+  notificar('Registrando opciones y validando estados...');
   // Registro manual de opciones (TRIP-10, 11, 12)
   client.cambiarSesion(omar.usuario.email);
   const vuelo = await client.registrarOpcion(viaje.id, {
@@ -157,13 +179,15 @@ async function ejecutarEscenarioDemo(client = new TravelzApiClient()) {
     nombre: 'Yate Privado (descartado para presupuesto)',
     costoPorPersona: 3000,
   });
-  console.log(`${C.green}✓ Opciones registradas en estado inicial 'Idea'${C.reset}`);
+  eventos.push("Opciones registradas en estado inicial 'Idea'");
+  log(`${C.green}✓ Opciones registradas en estado inicial 'Idea'${C.reset}`);
 
   // Prueba negativa de control de acceso en opciones (ni propietario ni autor)
   try {
     await client.cambiarEstadoOpcion(viaje.id, vuelo.id, { estado: 'Descartado' });
   } catch (err) {
-    console.log(
+    eventos.push(`Bloqueo de autoría en opción ajena: HTTP ${err.status} -> ${err.message}`);
+    log(
       `${C.yellow}✓ Bloqueo de autoría en opción ajena:${C.reset} HTTP ${err.status} -> ${err.message}`
     );
   }
@@ -173,7 +197,8 @@ async function ejecutarEscenarioDemo(client = new TravelzApiClient()) {
   try {
     await client.cambiarEstadoOpcion(viaje.id, hotel.id, { estado: 'Reservado' });
   } catch (err) {
-    console.log(
+    eventos.push(`Bloqueo Reservado sin precioPagado: HTTP ${err.status} -> ${err.message}`);
+    log(
       `${C.yellow}✓ Regla de encapsulamiento verificada (Reservado sin precioPagado):${C.reset} HTTP ${err.status} -> ${err.message}`
     );
   }
@@ -185,8 +210,10 @@ async function ejecutarEscenarioDemo(client = new TravelzApiClient()) {
   });
   client.cambiarSesion(bernardo.usuario.email);
   await client.cambiarEstadoOpcion(viaje.id, tour.id, { estado: 'Seleccionado' });
-  console.log(`${C.green}✓ Estados actualizados:${C.reset} Vuelo=Seleccionado, Hotel=Reservado ($2,800 base), Tour=Seleccionado`);
+  eventos.push('Estados actualizados: Vuelo=Seleccionado, Hotel=Reservado ($2,800 base), Tour=Seleccionado');
+  log(`${C.green}✓ Estados actualizados:${C.reset} Vuelo=Seleccionado, Hotel=Reservado ($2,800 base), Tour=Seleccionado`);
 
+  notificar('Calculando presupuestos individuales y grupal...');
   // Preferencias individuales distintas (TRIP-15)
   client.cambiarSesion(omar.usuario.email);
   await client.guardarMisPreferencias(viaje.id, {
@@ -216,14 +243,21 @@ async function ejecutarEscenarioDemo(client = new TravelzApiClient()) {
   for (const persona of [omar.usuario, roberto.usuario, bernardo.usuario]) {
     client.cambiarSesion(persona.email);
     const resumen = await client.obtenerMiPresupuesto(viaje.id);
-    imprimirResumenIndividual(persona.nombre, resumen);
+    resumenesIndividuales.push({
+      nombre: persona.nombre,
+      email: persona.email,
+      resumen,
+    });
+    if (!silencioso) {
+      imprimirResumenIndividual(persona.nombre, resumen);
+    }
   }
 
   // Vista consolidada solo para propietario (HU-16)
   client.cambiarSesion(omar.usuario.email);
   const grupal = await client.obtenerPresupuestoGrupal(viaje.id);
-  console.log(`\n${C.bold}${C.cyan}=== Presupuesto Grupal Consolidado (Solo Propietario) ===${C.reset}`);
-  console.table(
+  log(`\n${C.bold}${C.cyan}=== Presupuesto Grupal Consolidado (Solo Propietario) ===${C.reset}`);
+  tabla(
     grupal.desglosePorViajero.map((v) => ({
       Viajero: v.nombre,
       Rol: v.rol,
@@ -234,11 +268,18 @@ async function ejecutarEscenarioDemo(client = new TravelzApiClient()) {
       Estado: v.excedePresupuesto ? `EXCEDE (+${formatoPesos(v.excedente)})` : 'OK',
     }))
   );
-  console.log(
+  log(
     `${C.bold}Presupuesto Total del Viaje:${C.reset} ${formatoPesos(grupal.presupuestoTotalViaje)} | Integrantes con excedente: ${grupal.integrantesConExcedente}`
   );
 
-  return { viajeId: viaje.id };
+  return {
+    viajeId: viaje.id,
+    viaje,
+    salud,
+    eventos,
+    resumenesIndividuales,
+    grupal,
+  };
 }
 
 if (require.main === module) {
